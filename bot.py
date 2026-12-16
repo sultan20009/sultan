@@ -209,7 +209,7 @@ def main():
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("status", status))
     app.add_handler(CommandHandler("scan", scan))
-   app.add_handler(CallbackQueryHandler(coin_callback, pattern=r"^coin:"))
+    app.add_handler(CallbackQueryHandler(coin_callback, pattern=r"^coin:"))
     log.info("Bot is running")
     app.run_polling()
 
