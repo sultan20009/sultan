@@ -128,7 +128,7 @@ def format_signal(s):
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await keyboard = []
+      keyboard = []
     for i in range(0, len(SYMBOLS), 2):
         row = [
             InlineKeyboardButton(symbol, callback_data=f"coin:{symbol}")
