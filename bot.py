@@ -128,7 +128,7 @@ def format_signal(s):
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-      keyboard = []
+    keyboard = []
     for i in range(0, len(SYMBOLS), 2):
         row = [
             InlineKeyboardButton(symbol, callback_data=f"coin:{symbol}")
@@ -140,7 +140,6 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "اختر العملة التي تريد تحليلها:",
         reply_markup=InlineKeyboardMarkup(keyboard)
     )
-
 async def coin_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
