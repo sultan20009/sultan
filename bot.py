@@ -8,7 +8,8 @@ import pandas as pd
 from dotenv import load_dotenv
 from telegram import Update
 from telegram.ext import Application, CommandHandler, ContextTypes
-
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.ext import CallbackQueryHandler
 load_dotenv()
 
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -127,13 +128,37 @@ def format_signal(s):
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await keyboard = []
+    for i in range(0, len(SYMBOLS), 2):
+        row = [
+            InlineKeyboardButton(symbol, callback_data=f"coin:{symbol}")
+            for symbol in SYMBOLS[i:i+2]
+        ]
+        keyboard.append(row)
+
     await update.message.reply_text(
-        "أهلاً بك في بوت إشارات العملات الرقمية.\n"
-        "الأوامر:\n/status — عرض إعدادات البوت\n/scan — تحليل العملات الآن\n"
-        "البوت يرسل إشارات فقط ولا ينفذ صفقات."
+        "اختر العملة التي تريد تحليلها:",
+        reply_markup=InlineKeyboardMarkup(keyboard)
     )
 
+async def coin_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    await query.answer()
 
+    symbol = query.data.split(":", 1)[1]
+
+    if symbol not in SYMBOLS:
+        await query.edit_message_text("اختيار غير صالح.")
+        return
+
+    await query.edit_message_text(f"جارٍ تحليل {symbol}...")
+
+    try:
+        result = await asyncio.to_thread(calculate_signal, symbol)
+        await query.message.reply_text(format_signal(result))
+    except Exception as exc:
+        log.exception("Analysis failed for %s", symbol)
+        await query.message.reply_text(f"تعذر تحليل {symbol}: {exc}")
 async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         f"المنصة: {EXCHANGE_ID}\nالعملات: {', '.join(SYMBOLS)}\n"
@@ -185,6 +210,7 @@ def main():
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("status", status))
     app.add_handler(CommandHandler("scan", scan))
+   app.add_handler(CallbackQueryHandler(coin_callback, pattern=r"^coin:"))
     log.info("Bot is running")
     app.run_polling()
 
